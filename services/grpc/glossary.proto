@@ -1,0 +1,113 @@
+// Protocol Buffers контракт для gRPC сервиса глоссария.
+//
+// Сервис: GlossaryService
+// Методы:
+//   - GetTerm (унарный)     — получение термина по ID (лёгкая операция)
+//   - SearchTerms (унарный) — поиск терминов (тяжёлая операция)
+//   - AddTerm (унарный)     — добавление термина (запись)
+//   - ListTerms (унарный)   — список терминов с пагинацией
+//   - Health (унарный)      — проверка работоспособности
+//
+// Протокол: HTTP/2
+// Формат: Protocol Buffers (бинарная сериализация)
+
+syntax = "proto3";
+
+package glossary;
+
+option go_package = "./glossary";
+
+// ============================================================================
+// Сервис
+// ============================================================================
+
+service GlossaryService {
+    // Получение термина по ID
+    // Характеристики: O(1), лёгкая операция
+    rpc GetTerm (GetTermRequest) returns (TermResponse);
+    
+    // Полнотекстовый поиск терминов
+    // Характеристики: O(n), тяжёлая операция
+    rpc SearchTerms (SearchTermsRequest) returns (SearchTermsResponse);
+    
+    // Добавление нового термина
+    // Характеристики: O(1), операция записи
+    rpc AddTerm (AddTermRequest) returns (TermResponse);
+    
+    // Список терминов с пагинацией
+    // Характеристики: O(limit), средняя операция
+    rpc ListTerms (ListTermsRequest) returns (ListTermsResponse);
+    
+    // Health check
+    rpc Health (HealthRequest) returns (HealthResponse);
+}
+
+// ============================================================================
+// Сообщения
+// ============================================================================
+
+// Термин глоссария
+message Term {
+    string id = 1;
+    string name = 2;
+    string definition = 3;
+    string category = 4;
+    string created_at = 5;
+}
+
+// --- GetTerm ---
+
+message GetTermRequest {
+    string term_id = 1;
+}
+
+message TermResponse {
+    Term term = 1;
+    bool found = 2;
+    string error = 3;
+}
+
+// --- SearchTerms ---
+
+message SearchTermsRequest {
+    string query = 1;
+    int32 limit = 2;  // default: 50, max: 100
+}
+
+message SearchTermsResponse {
+    repeated Term items = 1;
+    string query = 2;
+    int32 count = 3;
+}
+
+// --- AddTerm ---
+
+message AddTermRequest {
+    string name = 1;
+    string definition = 2;
+    string category = 3;
+}
+
+// --- ListTerms ---
+
+message ListTermsRequest {
+    int32 limit = 1;   // default: 20, max: 100
+    int32 offset = 2;  // default: 0
+}
+
+message ListTermsResponse {
+    repeated Term items = 1;
+    int32 total = 2;
+    int32 limit = 3;
+    int32 offset = 4;
+}
+
+// --- Health ---
+
+message HealthRequest {}
+
+message HealthResponse {
+    string status = 1;
+    int32 terms_count = 2;
+    string service = 3;
+}

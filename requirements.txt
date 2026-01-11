@@ -1,0 +1,15 @@
+# REST Service
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.10.0
+
+# gRPC Service
+grpcio>=1.68.0
+grpcio-tools>=1.68.0
+protobuf>=5.29.0
+
+# Load Testing
+locust>=2.32.0
+
+# Utilities
+python-dotenv>=1.0.0
